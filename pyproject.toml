@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "deepseek-swarm"
-version = "0.1.0"
-description = "Zero-dependency parallel research & local codebase audit swarm CLI with anti-search-smuggling lenses, Exa search, and hard USD budget caps."
+name = "agent-research-swarm"
+version = "0.2.0"
+description = "Zero-dependency multi-model parallel research & local codebase audit swarm CLI + Agent Skill with anti-search-smuggling lenses, Exa search, and hard USD budget caps."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
@@ -13,11 +13,12 @@ authors = [
   { name = "BlipOnNobodysRadar (BlipForge)" },
 ]
 keywords = [
+  "agent-skill",
   "ai-agents",
   "research-swarm",
   "exa",
   "openrouter",
-  "deepseek",
+  "multi-model",
   "code-audit",
   "llm-tools",
 ]
@@ -39,14 +40,14 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/BlipOnNobodysRadar/deepseek-swarm"
-Repository = "https://github.com/BlipOnNobodysRadar/deepseek-swarm"
-Issues = "https://github.com/BlipOnNobodysRadar/deepseek-swarm/issues"
+Homepage = "https://github.com/BlipOnNobodysRadar/agent-research-swarm"
+Repository = "https://github.com/BlipOnNobodysRadar/agent-research-swarm"
+Issues = "https://github.com/BlipOnNobodysRadar/agent-research-swarm/issues"
 
 [project.scripts]
-deepseek-swarm = "deepseek_swarm.swarm:main"
-codex-swarm = "deepseek_swarm.codex_swarm:main"
+agent-research-swarm = "agent_research_swarm.swarm:main"
+codex-swarm = "agent_research_swarm.codex_swarm:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["deepseek_swarm*"]
+include = ["agent_research_swarm*"]

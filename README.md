@@ -1,224 +1,128 @@
-# DeepSeek Swarm (`deepseek-swarm`)
+# Agent Research Swarm (`agent-research-swarm`)
 
-A **zero-dependency**, Python stdlib-only CLI for running **20–50 parallel, anti-search-smuggling research agents**, **Wave-2 cold red-team verification**, and **parallel read-only local codebase bug audits** — with first-class **[Exa](https://exa.ai)** semantic search, hard USD budget circuit breakers, checkpointed `--resume`, and full unfiltered synthesis packets.
+> **What it does:** Run **20–50 parallel research agents**, **Wave-2 cold red-team audits**, or **read-only local codebase audits** from one zero-dependency Python 3.10+ CLI and drop-in **Agent Skill** — across cloud APIs, Codex CLI, or `$0` local `llama.cpp` / `vLLM` servers, with direct **[Exa](https://exa.ai)** search, a hard USD spend circuit breaker, and full unfiltered synthesis packets.
 
-- **Zero runtime dependencies:** Pure Python 3.10+ standard library (`urllib`, `threading`, `ast`, `html.parser`).
-- **Exa-first search:** Direct Exa REST search (`--search exa` / `--search exa-lite`) with extracted query-relevant highlights, `startPublishedDate` recency filtering, and zero intermediary search markup — plus `$0` primary-source tools (`fetch_url`, `arxiv_search`, `github_search`, `hn_search`).
-- **Hard budget & integrity guards:** Thread-safe shared `--max-cost` USD circuit breaker with in-flight reservations governing both LLM inference and direct Exa search spend (including cumulative `--resume` accounting), deterministic `meta/*.json` provenance footers, contiguous chunked-read tracking, and silent truncation detection.
-- **Cross-platform:** Works on Linux, macOS, and Windows.
+## How It Works (1-Glance Pipeline)
 
----
+```mermaid
+flowchart LR
+    P["Verbatim Problem (No Paraphrasing)"] -->|"fans out"| L["20-50 Orthogonal Lenses"]
+    L -->|"enforces cap"| B["Shared --max-cost Breaker"]
+    B -->|"writes full reports"| S["Disruption-First Synthesis Packet"]
+    S -->|"strips praise"| V["Wave-2 Cold Red-Team Verify"]
+```
 
-## Why This Exists (Conceptual Credits)
+*Figure 1 — Every researcher receives your unedited problem statement across orthogonal territories (Wildcard & Contrarian slots physically excluded from `--context-file` drag), writes full provenance-backed reports under a shared USD cap, and feeds cold non-owning verification.*
 
-Single-prompt "deep research" tools and naive agent swarms fail in two predictable ways:
-
-1. **Search Smuggling** *(credit: **Dan Shapiro**)* — An orchestrator paraphrases the user's question around its own assumed solution and hands agents narrow, confirmation-seeking queries.
-2. **Lossy Pre-Summarization** *(credit: **Kit Langton**)* — Running 20–50 parallel explorers is wasted if an intermediate summarizer averages away the single contrarian finding, obscure GitHub issue, or forgotten postmortem that would have flipped the design.
-
-`deepseek-swarm` prevents both structurally:
-
-1. **Verbatim Problem Envelope (`<USER_PROBLEM_VERBATIM>`) + Physical Context Exclusion:** Every researcher receives the exact unparaphrased problem statement plus dynamic `Today's date: YYYY-MM-DD` rolling cutoffs (`6m`/`12m`/`18m`). Raw files passed via `--context-file` are labeled *NOT an approved solution* and **physically withheld** from Wildcard, Contrarian, and Recent-Shifts/Frontier slots to eliminate contextual drag.
-2. **20 / 50 Orthogonal Territory Lenses + `--domain-pace fast|normal`:** Lenses partition *where* to look (postmortems, academic literature, adjacent fields, OSS issues/patches, recent breakthroughs, failure modes, specs/RFCs, benchmarks, classics, etc.) — never *what answer* to find. `--domain-pace fast` adds a dedicated `Frontier Paradigm-Shift (Last 12 Months)` slot and reframes classics to timeless invariants only.
-3. **Guaranteed Unconstrained Wildcard & Contrarian Slots:** Both built-in and custom `--lenses-file` decks automatically preserve unconstrained **Wildcard Scouts** and **Contrarian** slots.
-4. **Preflight Anti-Smuggling Linter:** Audits custom lens decks before spending a cent, flagging raw search operators (`site:`, `filetype:`), prescribed query strings, confirmation-seeking phrasing (`prove that...`), narrow single-tool lock-in, and overlapping territories (`--strict-lint` aborts on errors).
-5. **Disruption-First Synthesis Packet (`SYNTHESIS_PACKET.md`) + Wave-2 Cold Verification (`verify`):** Assembles every completed report **in full, unfiltered**, ordered Disruption-First (`recent-shifts -> contrarian -> graveyard/failures -> wildcards -> benchmarks/literature -> classics`) with an auto-computed per-slot `Citation Years` table, explicit ban on slot-count majority voting, and a dedicated `verify` subcommand for 3–5 cold non-owning red-team audits stripped of Wave-1 praise.
-
----
-
-## Install
+## 2-Minute Quickstart
 
 Requires **Python 3.10+** and zero third-party packages:
 
 ```bash
-git clone https://github.com/BlipOnNobodysRadar/deepseek-swarm.git
-cd deepseek-swarm
+git clone https://github.com/BlipOnNobodysRadar/agent-research-swarm.git
+cd agent-research-swarm
 pip install -e .
+cp .env.example .env   # add OPENROUTER_API_KEY (and optional EXA_API_KEY)
 ```
 
-Or run directly from a checkout without installing:
+Preview prompts (`$0`, zero network calls), then launch a capped 20-agent swarm:
 
 ```bash
-python -m deepseek_swarm --help
+# 1. Dry-run cost estimate + anti-smuggling lens lint ($0)
+agent-research-swarm run --problem-file problem.txt --count 20 --search exa --max-cost 0.50 --dry-run
+
+# 2. Run 20 parallel researchers under a hard $0.50 combined cap (LLM + Exa)
+agent-research-swarm run --problem-file problem.txt --count 20 --domain-pace fast --search exa --max-cost 0.50
+
+# 3. Inspect coverage, retry thin slots, and cold-verify top Wave-1 claims
+agent-research-swarm inspect ./runs/research-swarm-...
+agent-research-swarm verify --from-run ./runs/research-swarm-... --claims-file top_claims.json --max-cost 0.35
 ```
 
----
+**Install as an Agent Skill:** Copy [`skills/agent-research-swarm/`](skills/agent-research-swarm/SKILL.md) into your coding agent's skills directory (Antigravity, Claude Code, Codex CLI, Cursor, or Gemini CLI) so your agent knows when to fan out a swarm, how to prevent search smuggling, and how to synthesize Disruption-First packets.
 
-## Exa Quickstart (2 Minutes)
+## Model-Agnostic Backends & Multi-Model Field Data
 
-1. Copy `.env.example` to `.env` (in your current working directory or repo root) and set your keys:
+`agent-research-swarm` works with **any OpenRouter model**, **any local or remote OpenAI-compatible endpoint** (`--provider custom --base-url ...`), built-in local `llama-server` presets, or **Codex CLI** (`codex-swarm`).
 
-```bash
-cp .env.example .env
-```
+**Why `deepseek/deepseek-v4.1-flash-1214` is the cloud default:** Across 45+ production runs (`1,000+` completed agent slots), DeepSeek-V4.1-Flash (native FP8+) hit the **Pareto-optimal frontier of capability and cost efficiency** — median **`$0.32` LLM token spend** for a 20+ agent swarm, ~2-minute per-slot turnaround, `5.0` full-text primary fetches per slot, and strong critical debunking across arXiv, GitHub, and HN. Swap models freely with `--model` or `--provider custom`.
 
-```env
-OPENROUTER_API_KEY=sk-or-...
-EXA_API_KEY=...
-```
+| Backend / Model | Observed Speed & Cost | Primary Fetches / Slot | Practical Verdict |
+| :--- | :--- | :--- | :--- |
+| **`deepseek/deepseek-v4.1-flash-1214`** *(cloud default)* | `~$0.32` LLM / 20-agent (`122s/slot`) | `5.0` med (`2,781` across 23 runs) | **Pareto-optimal default** (`508/514` ok, 98.8%). Best quality-per-dollar. |
+| **`gpt-6.3-astra (high)`** *(via `codex-swarm`)* | Codex quota (`330s/slot`) | `22.0` med on `verify` (`15/15` ok) | **Deepest Wave-2 verifier** & broad recall (`449/465` research ok). |
+| **`Muse-Glimmer-1.5-30B`** *(local 24GB GPU, Q4_K_XL)* | **`$0` cash**, `30.8 tok/s` (`349s/slot`) | `6.0` med (`25` fetches / 4 slots) | **#1 local quality.** Best GitHub war-story hunting & density. |
+| **`Qwen4-35B-A3B`** *(local 24GB GPU, IQ4_XS)* | **`$0` cash**, `85.7 tok/s` (`121s/slot`) | `4.5` med (`16` fetches / 4 slots) | **#1 local speed / arXiv** (`2.8×` faster than Glimmer; skips GH issues). |
 
-> When `EXA_API_KEY` is configured, `deepseek-swarm` automatically defaults to **direct Exa search** (`--search exa`, using Exa's `auto` mode with extracted highlights and `startPublishedDate` recency filtering). Without `EXA_API_KEY`, `--provider openrouter` falls back to OpenRouter server search (`--search parallel-fast`) or you can run pure `$0` primary tools (`--search free`).
+> **Key lesson when testing new local models:** *Raw word count actively inverts quality.* In head-to-head local reviews, `Muse-Glimmer-1.5-30B` beat `Qwen4-35B-A3B` in practical utility despite 20% fewer words (`2,128` vs `2,667` median), while both outperformed `Inkling-2-Mini` (`32.0 tok/s`, only `2.0` fetches/slot). Judge candidate models by full-text `fetched_urls`, source diversity, and non-thin completion rate.
 
-2. **Preview the exact prompts (`$0`, 0 network calls):**
+## Honest Trade-Offs & Privacy Guardrails
 
-```bash
-deepseek-swarm preview \
-  --problem "How can we detect driving trips on Android reliably without draining battery?" \
-  --search exa
-```
-
-3. **Dry-run cost estimate & anti-smuggling lint (`$0`, 0 network calls):**
-
-```bash
-deepseek-swarm run \
-  --problem-file problem.txt \
-  --count 20 \
-  --search exa \
-  --max-cost 0.50 \
-  --dry-run
-```
-
-4. **Launch a 20-researcher Exa swarm under a hard `$0.50` combined cap (LLM + Exa):**
-
-```bash
-deepseek-swarm run \
-  --problem-file problem.txt \
-  --count 20 \
-  --domain-pace fast \
-  --search exa \
-  --max-cost 0.50
-```
-
-> `--max-cost` governs **combined LLM + direct Exa search spend** across all concurrent slots and `--resume` retries. For 20 researchers running up to 6 Exa `auto` calls each, raise `--max-cost` (e.g. `1.00`) or use `--search exa-lite` (`$4/1k`) if you want all 20 slots to complete without hitting the `$0.50` breaker.
-
-5. **Inspect coverage, retry any thin/failed slots, and read `SYNTHESIS_PACKET.md`:**
-
-```bash
-deepseek-swarm inspect ./runs/deepseek-swarm-...
-deepseek-swarm run --resume ./runs/deepseek-swarm-... --retry-thin
-```
-
-Outputs are written atomically to `./runs/<run-id>/` (override via `--out-dir` or `DEEPSEEK_SWARM_RUNS_DIR`):
-- `plan.json` — full reproducible run config, lenses, and lint findings
-- `reports/01_<slug>.md` — individual researcher reports + programmatic provenance footers
-- `meta/01_<slug>.json` — tokens, cost, tool telemetry, fetched URLs, and citation dates
-- `SUMMARY.json` — rollup metrics and thin-slot diagnostics
-- `SYNTHESIS_PACKET.md` — full unfiltered Disruption-First packet ready for long-context frontier synthesis
-
----
-
-## Core Workflows
-
-### 1. Research Swarm (`deepseek-swarm run`)
-
-```bash
-# 20 researchers with direct Exa auto highlights (recommended)
-deepseek-swarm run --problem-file problem.txt --count 20 --search exa --max-cost 0.50
-
-# High-volume 50-researcher sweep with Exa lite ($4/1k requests)
-deepseek-swarm run --problem-file problem.txt --count 50 --search exa-lite --max-cost 1.00
-
-# Fast-moving domains (AI, ML research, agents, inference): adds 12-month Frontier Paradigm-Shift slot
-deepseek-swarm run --problem-file problem.txt --count 20 --domain-pace fast --search exa --max-cost 0.50
-
-# Pure $0 search (arXiv + GitHub + Hacker News + SSRF-guarded fetch_url)
-deepseek-swarm run --problem-file problem.txt --count 20 --search free --max-cost 0.25
-
-# List built-in 20/50 research lenses or 12/20 code-audit lenses
-deepseek-swarm lenses --count 20 --domain-pace fast
-deepseek-swarm lenses --mode audit
-```
-
-### 2. Wave-2 Cold Red-Team Verification (`deepseek-swarm verify`)
-
-Before committing to top Wave-1 findings, audit 3–5 bare claims + primary URLs with cold non-owning verifiers stripped of Wave-1 praise:
-
-```bash
-deepseek-swarm verify \
-  --from-run ./runs/deepseek-swarm-... \
-  --claims-file top_claims.json \
-  --target-constraints "Single 24GB GPU, Linux/Windows" \
-  --search exa \
-  --max-cost 0.35
-```
-
-Each slot returns a structured verdict (`CONFIRMED` | `NARROWED` | `SUPERSEDED` | `REFUTED` | `UNREPLICATED_FRONTIER` | `UNVERIFIABLE`) backed by fetched primary sources.
-
-### 3. Direct Local Codebase Audit (`deepseek-swarm audit`)
-
-Run 12–20 parallel, read-only code auditors directly over any local repository or file (`--search none` by default so web search is disabled):
-
-> **Privacy disclosure:** With the default `--provider openrouter` (or any remote `--base-url`), `deepseek-swarm audit` sends read-only source excerpts inspected by the auditors to the configured remote LLM API (`https://openrouter.ai/api/v1` by default). For **fully offline / zero-egress** audits where source code never leaves your machine, run against a local loopback server (`http://127.0.0.1:...` / `localhost`, e.g., `--provider custom --base-url http://127.0.0.1:8080/v1 --model <name>`) with `--search none` (the default).
-
-```bash
-# Zero-cost dry-run and manifest/prompt preview (0 network calls)
-deepseek-swarm audit --target ./my-project --dry-run
-deepseek-swarm audit --target ./my-project --preview
-
-# 12 parallel read-only code auditors via OpenRouter (~$0.05-$0.20; web search disabled, code sent to LLM API)
-deepseek-swarm audit --target ./my-project --max-cost 0.50
-
-# Fully offline audit against a local loopback OpenAI-compatible server (--search none default; 0 external network calls)
-deepseek-swarm audit --target ./my-project --provider custom --base-url http://127.0.0.1:8080/v1 --model local-model
-
-# Scope to globs, spec docs, or a git diff
-deepseek-swarm audit \
-  --target ./my-project \
-  --focus "Audit authentication, persistence, and error handling for bugs and edge cases." \
-  --context-file ./my-project/DESIGN.md \
-  --include "src/**" \
-  --git-diff working \
-  --max-cost 0.50
-```
-
-Built-in read-only code tools: `list_code_files`, `get_code_outline` (Python AST + multi-language symbols/routes), `read_code_file` (1-indexed line numbers + SHA-256 + chunk pagination), `search_code` (literal/regex + context lines), and `read_git_diff`.
-
-### 4. Local `llama-server` & Optional `codex-swarm`
-
-- **Local GGUF models (`llama.cpp` `llama-server`):** Point `--provider custom --base-url http://127.0.0.1:8080/v1 --model <name>` at any OpenAI-compatible local server, or use built-in presets (`--provider muse-glimmer`, `--provider qwen4-35b`, `--provider qwen38-riemann`, `--provider inkling`) with `--auto-server --server-exe <path> --model-path <model.gguf>` (includes `nvidia-smi` VRAM guard, guaranteed shutdown in `finally`, and optional cooperative yield via `RES_YIELD_FILE` exiting `75`).
-- **Codex CLI (`codex-swarm`):** Runs the same orthogonal lens deck and output schema via parallel headless `codex exec` workers (`--sandbox read-only --ephemeral --no-subagents`, desktop computer-use disabled).
-
----
+- **Privacy disclosure:** `agent-research-swarm audit` disables web search by default (`--search none`), **but sends inspected code excerpts to `--provider` (`openrouter` by default)**. For zero-egress offline audits, point `--provider custom --base-url http://127.0.0.1:8080/v1` at a local loopback server.
+- **Hard budget stops cleanly mid-swarm:** `--max-cost` caps **combined LLM + direct Exa spend** across concurrent workers and `--resume`. For 20 agents × 6 Exa `auto` calls, raise `--max-cost 1.00` or use `--search exa-lite` (`$4/1k`) to avoid early cutoff.
+- **Built-in SSRF, secret-file & injection boundaries:** `fetch_url` blocks private/loopback/metadata IPs; `audit` blocks `.env`, keys, and credentials via `Path.resolve()` containment; fetched text is isolated in `<UNTRUSTED_WEB_DATA>` tags.
 
 ## Search Backends
 
-| `--search` | Backend | Notes |
-| --- | --- | --- |
-| `exa` *(auto-default when `EXA_API_KEY` set)* | Direct Exa `POST /search` (`type: "auto"`, highlights) | `$7/1k` Exa credits, `$0` OpenRouter markup, `startPublishedDate` filtering, capped per slot. |
-| `exa-lite` | Direct Exa `POST /search` (`type: "lite"`, highlights) | `$4/1k` Exa credits, low-latency cached index for 50-agent sweeps. |
-| `tavily` | Direct Tavily `POST /search` (`basic` depth) | 1 credit/req (1,000/mo free tier), `time_range` filtering, capped per slot. |
-| `parallel-fast` / `parallel-turbo` | OpenRouter server search | `$1/1k` via OpenRouter (`--provider openrouter` only; fallback when `EXA_API_KEY` is unset). |
-| `free` | Local `$0` primary tools only | `arxiv_search` (paced) + `github_search` + `hn_search` + SSRF-guarded `fetch_url`. |
-| `none` | Web search disabled | Default for `deepseek-swarm audit` (LLM inference still goes to `--provider`; pair with a local loopback provider for fully offline execution). |
-| `hybrid` / `local` / `local-hybrid` | Optional `local-search` plugin + Exa | When optional `local-search` is not installed, `hybrid` and `local-hybrid` gracefully route to direct Exa / Tavily / `free`. |
+| `--search` | Engine | Cost / Cap | Best For |
+| :--- | :--- | :--- | :--- |
+| **`exa`** *(default if key set)* | Direct Exa `auto` + highlights | `$7/1k`, `$0` markup | High-precision 20-agent research |
+| **`exa-lite`** | Direct Exa `lite` cached index | `$4/1k`, low latency | 50-agent sweeps under `$1.00` |
+| **`free`** | arXiv + GitHub + HN + `fetch_url` | `$0` search spend | Zero-budget primary-source sweeps |
+| **`none`** | Web search disabled | `$0` search spend | Local codebase `audit` runs |
+
+*(Also supports `tavily`, OpenRouter `parallel-fast`/`parallel-turbo`, and optional `local-search` hybrid routing — see full reference below.)*
+
+## Why This Exists
+
+Most single-prompt deep-research agents fail in two structural ways: **Search Smuggling** *(Dan Shapiro)* — paraphrasing your prompt around an assumed answer — and **Lossy Pre-Summarization** *(Kit Langton)* — averaging away the one contrarian issue or postmortem that flips the design. `agent-research-swarm` blocks both via verbatim `<USER_PROBLEM_VERBATIM>` envelopes, physical context exclusion on Wildcard/Contrarian/Recent-Shift slots, a preflight anti-smuggling linter (`--strict-lint`), Disruption-First unfiltered assembly (`SYNTHESIS_PACKET.md`), and cold Wave-2 verification (`verify`).
 
 ---
 
-## Security & Safety
+<details>
+<summary>Core CLI Recipes: Local Codebase Audit, Custom Models, Resume/Retry & codex-swarm</summary>
 
-- **SSRF protection (`fetch_url`):** Blocks `localhost`, `.local`, `.internal`, trailing-dot variants, `127.0.0.0/8`, RFC 1918, `169.254.0.0/16`, CGNAT `100.64.0.0/10`, `0.0.0.0/8`, `::1`, IPv4-mapped IPv6 private ranges, non-HTTP(S) schemes, and redirect hops to non-public IPs.
-- **Prompt-injection boundaries:** All fetched web pages and local source files are wrapped in `<UNTRUSTED_WEB_DATA>` / `<LOCAL_CODE_*>` delimiters with closing-tag escaping.
-- **Secret-file containment (`audit`):** Strict `Path.resolve()` containment inside `--target`; blocks `.env*`, `*.env`, `*.pem`, `*.key`, `*.ppk`, `id_rsa*`, `id_ed25519*`, `.aws/credentials`, `.docker/config.json`, `*service-account*.json`, `*token*.json`, `*.tfvars`, `*.tfstate*`, etc. (while allowing `.env.example`), and strips secret/out-of-scope hunks from `read_git_diff`.
-- **Credential hygiene:** Keys are read from process env or `.env` internally and never printed, logged, or written to run artifacts.
-- **Hard budget cap:** `--max-cost` enforces a thread-safe USD reservation guard across concurrent workers covering both LLM inference and direct Exa search spend (including cumulative `--resume` accounting).
+### Direct Local Codebase Audit (`agent-research-swarm audit`)
 
----
+```bash
+# Zero-cost dry-run & prompt preview (0 network calls)
+agent-research-swarm audit --target ./my-project --dry-run
 
-## Tests
+# 12 parallel read-only auditors scoped to git diff + globs
+agent-research-swarm audit \
+  --target ./my-project \
+  --focus "Audit auth, persistence, and error handling for edge-case bugs." \
+  --include "src/**" \
+  --git-diff working \
+  --max-cost 0.50
 
-Run the full offline unit, mock-server E2E, and privacy-gate test suite (zero network calls, zero API spend):
+# Fully offline zero-egress audit against a local loopback server
+agent-research-swarm audit --target ./my-project --provider custom --base-url http://127.0.0.1:8080/v1 --model local-model
+```
+
+### Multi-Model Routing, Resume & Codex Workers
+
+- **Any OpenRouter model:** `agent-research-swarm run --problem-file problem.txt --model <model-slug> --count 20 --search exa --max-cost 1.00`
+- **Any local OpenAI-compatible server (`llama.cpp`, `vLLM`, `Ollama`):** `agent-research-swarm run --provider custom --base-url http://127.0.0.1:8080/v1 --model <name> --problem-file problem.txt --count 20 --search exa`
+- **Managed local `llama-server` presets:** Supports `--provider muse-glimmer|qwen4-35b|qwen38-riemann|inkling` with `--auto-server`, `nvidia-smi` VRAM guard, guaranteed shutdown, and `RES_YIELD_FILE` cooperative yield (`exit 75`).
+- **Resume thin/failed slots:** `agent-research-swarm run --resume ./runs/research-swarm-... --retry-thin`
+- **Codex CLI (`codex-swarm`):** Runs the same orthogonal lenses via read-only ephemeral `codex exec` workers (desktop computer-use disabled).
+
+</details>
+
+<details>
+<summary>Output Artifacts, Full Security Details & Offline Test Suite</summary>
+
+- **Run outputs (`./runs/<run-id>/`):** `plan.json` (config + lint findings), `reports/01_<slug>.md` (full reports + provenance footers), `meta/01_<slug>.json` (tokens, spend, URLs, citation years), `SUMMARY.json`, and `SYNTHESIS_PACKET.md`.
+- **Additional search modes:** `tavily` (1k/mo free), `parallel-fast` / `parallel-turbo` (`$1/1k` OpenRouter fallback), `hybrid` / `local-hybrid` (graceful fallback if optional `local-search` is absent).
+- **SSRF & secret containment:** Blocks `localhost`, `.local`, `.internal`, `127.0.0.0/8`, RFC 1918, `169.254.0.0/16`, CGNAT `100.64.0.0/10`, `::1`, non-HTTP(S) schemes, and redirect hops to private IPs; blocks `.env*` (except `.env.example`), `*.pem`, `*.key`, `id_rsa*`, `.aws/credentials`, `*token*.json`, and `*.tfstate*`.
+- **Offline test suite (zero network calls, `$0`):**
 
 ```bash
 CUDA_VISIBLE_DEVICES=-1 python -X utf8 -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-On Windows PowerShell:
-
-```powershell
-$env:CUDA_VISIBLE_DEVICES='-1'; python -X utf8 -m unittest discover -s tests -p "test_*.py" -v
-```
-
----
+</details>
 
 ## License
 

@@ -3,7 +3,7 @@
 Zero external dependencies (stdlib urllib + threading).
 Reads API keys safely inside Python from environment variables, `.env` in the current
 working directory or package root, or an optional shared `.env` pointed to by
-`DEEPSEEK_SWARM_ENV_FILE` (never prints or persists keys).
+`AGENT_RESEARCH_SWARM_ENV_FILE` (never prints or persists keys).
 """
 from __future__ import annotations
 
@@ -263,7 +263,7 @@ def resolve_api_key(key_env: str = "OPENROUTER_API_KEY") -> str:
     )
     if not key:
         raise RuntimeError(
-            f"{key_env} not found in environment, ./.env, {HERE / '.env'}, or DEEPSEEK_SWARM_ENV_FILE."
+            f"{key_env} not found in environment, ./.env, {HERE / '.env'}, or AGENT_RESEARCH_SWARM_ENV_FILE."
         )
     return key.strip()
 
@@ -443,7 +443,7 @@ def check_openrouter_balance(*, api_base: str = DEFAULT_API_BASE, api_key: str |
     headers = {
         "Authorization": f"Bearer {key}",
         "Accept": "application/json",
-        "User-Agent": "DeepSeekSwarm/1.0",
+        "User-Agent": "AgentResearchSwarm/1.0",
     }
     out: dict[str, Any] = {}
     for endpoint, slot in (("credits", "credits"), ("key", "key")):
@@ -1035,9 +1035,9 @@ def _post_chat_completion(
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json",
-        "HTTP-Referer": "https://github.com/BlipOnNobodysRadar/deepseek-swarm",
-        "X-Title": "DeepSeek Swarm",
-        "User-Agent": "DeepSeekSwarm/1.0",
+        "HTTP-Referer": "https://github.com/BlipOnNobodysRadar/agent-research-swarm",
+        "X-Title": "Agent Research Swarm",
+        "User-Agent": "AgentResearchSwarm/1.0",
     }
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"

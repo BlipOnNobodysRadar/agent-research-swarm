@@ -1,4 +1,4 @@
-"""Safe, zero-dependency local research tools for DeepSeek Swarm researchers.
+"""Safe, zero-dependency local research tools for Agent Research Swarm researchers.
 
 Provides four $0 local primary-source tools alongside optional web search:
   - `fetch_url`: SSRF-protected full-page reader (HTML -> clean readable text, raw code/JSON/text)
@@ -52,7 +52,7 @@ except ImportError:
 
 from .config import REPO_ROOT, resolve_config_value
 
-USER_AGENT = "DeepSeekSwarmResearch/1.0 (+https://github.com/BlipOnNobodysRadar/deepseek-swarm)"
+USER_AGENT = "AgentResearchSwarm/1.0 (+https://github.com/BlipOnNobodysRadar/agent-research-swarm)"
 DEFAULT_TIMEOUT_S = 15.0
 ARXIV_TIMEOUT_S = 20.0
 MAX_FETCH_BYTES = 1_500_000  # 1.5 MB raw download cap for HTML/text
@@ -74,13 +74,13 @@ DEFAULT_SHARED_ENV: Path | None = None
 
 # Global rate-limit pacing state (arXiv enforces 1 req / 3s globally per IP; GitHub search is 10/min unauth, 30/min auth)
 ARXIV_MIN_INTERVAL_S = 3.1
-ARXIV_PACE_FILE: Path | None = Path(tempfile.gettempdir()) / "deepseek_swarm_arxiv.pace"
+ARXIV_PACE_FILE: Path | None = Path(tempfile.gettempdir()) / "agent_research_swarm_arxiv.pace"
 _ARXIV_LOCK = threading.Lock()
 _ARXIV_LAST_SLOT_TS = [0.0]
 
 GITHUB_UNAUTH_MIN_INTERVAL_S = 2.0
 GITHUB_AUTH_MIN_INTERVAL_S = 0.5
-GITHUB_PACE_FILE: Path | None = Path(tempfile.gettempdir()) / "deepseek_swarm_github.pace"
+GITHUB_PACE_FILE: Path | None = Path(tempfile.gettempdir()) / "agent_research_swarm_github.pace"
 _GITHUB_LOCK = threading.Lock()
 _GITHUB_LAST_SLOT_TS = [0.0]
 

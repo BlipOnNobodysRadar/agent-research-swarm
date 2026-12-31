@@ -44,10 +44,10 @@ DEFAULT_QWEN4_35B_BASE_URL = f"http://{DEFAULT_INKLING_HOST}:{DEFAULT_QWEN4_35B_
 DEFAULT_QWEN4_35B_ALIAS = "Qwen4-35B-A3B"
 
 PRESET_MODEL_ENV_VARS: dict[str, str] = {
-    "inkling": "DEEPSEEK_SWARM_INKLING_MODEL",
-    "qwen38-riemann": "DEEPSEEK_SWARM_QWEN38_MODEL",
-    "muse-glimmer": "DEEPSEEK_SWARM_GLIMMER15_MODEL",
-    "qwen4-35b": "DEEPSEEK_SWARM_QWEN4_35B_MODEL",
+    "inkling": "AGENT_RESEARCH_SWARM_INKLING_MODEL",
+    "qwen38-riemann": "AGENT_RESEARCH_SWARM_QWEN38_MODEL",
+    "muse-glimmer": "AGENT_RESEARCH_SWARM_GLIMMER15_MODEL",
+    "qwen4-35b": "AGENT_RESEARCH_SWARM_QWEN4_35B_MODEL",
 }
 
 
@@ -78,7 +78,7 @@ def resolve_preset_model_path(provider: str, *, explicit: str | Path | None = No
 
 def resolve_dspark_path() -> Path:
     """Resolve optional speculative draft GGUF path from env/.env or placeholder."""
-    env_val = resolve_config_value("DEEPSEEK_SWARM_INKLING_DSPARK")
+    env_val = resolve_config_value("AGENT_RESEARCH_SWARM_INKLING_DSPARK") or resolve_config_value("DEEPSEEK_SWARM_INKLING_DSPARK")
     if env_val:
         return Path(env_val).expanduser()
     return DEFAULT_INKLING_DSPARK_PATH
@@ -418,7 +418,7 @@ class ManagedInklingServer:
         if not self.model_path.is_file():
             raise FileNotFoundError(
                 f"Local GGUF model not found at {self.model_path}. "
-                "Pass --model-path <path-to-model.gguf> or set the corresponding DEEPSEEK_SWARM_*_MODEL env var."
+                "Pass --model-path <path-to-model.gguf> or set the corresponding AGENT_RESEARCH_SWARM_*_MODEL env var."
             )
 
         if not self.force_gpu:

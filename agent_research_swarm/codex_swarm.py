@@ -6,9 +6,9 @@ territory/contrarian/wildcard lenses from `lenses.py`) using parallel headless
 `codex exec` workers (`gpt-6.3-astra`, `--effort high`, `--web-search live`,
 `--sandbox read-only`, `--ephemeral`, `--no-subagents`, desktop computer-use OFF).
 
-Writes the EXACT same on-disk schema as `deepseek-swarm` (`plan.json`,
+Writes the EXACT same on-disk schema as `agent-research-swarm` (`plan.json`,
 `reports/01_<slug>.md`, `meta/01_<slug>.json`, `SUMMARY.json`,
-`SYNTHESIS_PACKET.md`), so `deepseek-swarm inspect <run_dir>` and apples-to-apples
+`SYNTHESIS_PACKET.md`), so `agent-research-swarm inspect <run_dir>` and apples-to-apples
 comparisons across cloud and local models work seamlessly.
 
 Zero external dependencies (stdlib only).
@@ -632,7 +632,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         f"Prompt Tok: {summary['total_prompt_tokens']:,} | Output Tok: {summary['total_completion_tokens']:,}"
     )
     print(f"Synthesis Packet (unfiltered, ~{est_tokens:,} est tok): {packet_path}")
-    print(f'Inspect with: deepseek-swarm inspect "{run_dir}"')
+    print(f'Inspect with: agent-research-swarm inspect "{run_dir}"')
     print(f'Recommended Wave-2 Cold Red-Team (default after synthesis): codex-swarm verify --from-run "{run_dir}" --claims-file "<top_claims.json>"')
     return 0 if summary["ok_count"] > 0 else 1
 
@@ -828,7 +828,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="codex-swarm",
-        description="Burn Codex Quota parallel research swarm (20-50 gpt-6.3-astra agents on the deepseek-swarm orthogonal lens deck).",
+        description="Burn Codex Quota parallel research swarm (20-50 gpt-6.3-astra agents on the agent-research-swarm orthogonal lens deck).",
     )
     sub = p.add_subparsers(dest="cmd", required=True)
 

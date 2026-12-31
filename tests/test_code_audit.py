@@ -1,4 +1,4 @@
-"""Unit and mock-server E2E tests for `deepseek-swarm audit` (0 real API spend)."""
+"""Unit and mock-server E2E tests for `agent-research-swarm audit` (0 real API spend)."""
 from __future__ import annotations
 
 import http.server
@@ -19,7 +19,7 @@ SWARM_DIR = Path(__file__).resolve().parent.parent
 if str(SWARM_DIR) not in sys.path:
     sys.path.insert(0, str(SWARM_DIR))
 
-from deepseek_swarm import client, code_tools, lenses, swarm
+from agent_research_swarm import client, code_tools, lenses, swarm
 
 
 def _make_sample_repo(root: Path) -> None:
@@ -310,7 +310,7 @@ Inspected `pkg/calc.py:L1-L42`.
 
 class TestAuditMockServerE2E(unittest.TestCase):
     def test_audit_cli_e2e_tool_loop_packet_inspect_and_retry_thin(self) -> None:
-        """Full E2E test of `deepseek-swarm audit` with mock OpenAI-compatible server ($0)."""
+        """Full E2E test of `agent-research-swarm audit` with mock OpenAI-compatible server ($0)."""
         with tempfile.TemporaryDirectory() as td:
             base = Path(td)
             repo = base / "my_new_app"
@@ -504,7 +504,7 @@ class TestAuditMockServerE2E(unittest.TestCase):
                     self.assertEqual(rc_ins, 0)
                     self.assertIn("Kind: audit", buf_ins.getvalue())
                     self.assertIn("no_files_read", buf_ins.getvalue())
-                    self.assertIn("deepseek-swarm audit --resume", buf_ins.getvalue())
+                    self.assertIn("agent-research-swarm audit --resume", buf_ins.getvalue())
 
                     # 4. Resume + --retry-thin repairs slot 2 cleanly without rerunning slot 1
                     retry_mode["active"] = True

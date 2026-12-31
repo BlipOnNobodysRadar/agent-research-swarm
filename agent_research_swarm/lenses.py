@@ -861,7 +861,7 @@ Begin your independent investigation now. Remember: check every search query aga
 
 
 # ---------------------------------------------------------------------------
-# Wave-2 Cold Red-Team / Supersession Verification (`deepseek-swarm verify`)
+# Wave-2 Cold Red-Team / Supersession Verification (`agent-research-swarm verify`)
 # ---------------------------------------------------------------------------
 @dataclass(frozen=True)
 class VerifyClaim:
@@ -1071,7 +1071,7 @@ Execute your cold adversarial verification now: inspect the primary source in fu
 
 # ---------------------------------------------------------------------------
 # Direct Local Codebase Bug-Finding, Edge-Case & Improvement Audit Deck
-# (`deepseek-swarm audit --target <path>`)
+# (`agent-research-swarm audit --target <path>`)
 # ---------------------------------------------------------------------------
 AUDIT_CORE_12_LENSES: tuple[Lens, ...] = (
     Lens(

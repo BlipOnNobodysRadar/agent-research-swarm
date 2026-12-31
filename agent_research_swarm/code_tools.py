@@ -1,4 +1,4 @@
-"""Sandboxed, read-only local codebase inspection tools for `deepseek-swarm audit`.
+"""Sandboxed, read-only local codebase inspection tools for `agent-research-swarm audit`.
 
 Zero external dependencies (stdlib only). Provides four core code-auditing tools plus
 optional git-diff inspection, all strictly confined to the target directory with

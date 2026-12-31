@@ -20,7 +20,7 @@ SWARM_DIR = Path(__file__).resolve().parent.parent
 if str(SWARM_DIR) not in sys.path:
     sys.path.insert(0, str(SWARM_DIR))
 
-from deepseek_swarm import client, codex_swarm, lenses, local_server, swarm, tools
+from agent_research_swarm import client, codex_swarm, lenses, local_server, swarm, tools
 
 
 class TestLensesAndAntiSmuggling(unittest.TestCase):
@@ -2318,7 +2318,7 @@ class TestTemporalAndAntiAnchoringUpgrades(unittest.TestCase):
             self.assertIn("Supersession & Regime-Validity Table", pkt)
             self.assertIn("Needs Verification / Unreplicated Frontier", pkt)
             self.assertIn("2026-06-30", pkt)  # <6mo threshold
-            self.assertIn("deepseek-swarm verify", pkt)
+            self.assertIn("agent-research-swarm verify", pkt)
             self.assertIn("| Citation Years |", pkt)
 
             # Deduplicated arXiv abs+html count = 1 for slot 3, and stale slot 2 gets [STALE?], classics slot 1 does NOT

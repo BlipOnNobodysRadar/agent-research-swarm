@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""DeepSeek Swarm CLI — zero-dep parallel researcher swarm with anti-search-smuggling.
+"""Agent Research Swarm CLI — zero-dep parallel researcher swarm with anti-search-smuggling.
 
 Usage:
-  deepseek-swarm preview --problem "..." [--count 20] [--domain-pace normal|fast]
-  deepseek-swarm run --problem "..." [--count 20] [--domain-pace normal|fast] [--search hybrid] [--max-cost 1.00] [--dry-run]
-  deepseek-swarm verify --claim "Claim | https://url" [--claims-file claims.json] [--from-run <run_dir>] [--search hybrid]
-  deepseek-swarm audit --target <repo_dir> [--focus "..."] [--count 12] [--max-cost 0.50] [--dry-run]
-  deepseek-swarm inspect <run_dir>
-  deepseek-swarm packet <run_dir>
-  deepseek-swarm lenses [--mode research|audit] [--count 20|50|12] [--domain-pace normal|fast]
-  deepseek-swarm balance
+  agent-research-swarm preview --problem "..." [--count 20] [--domain-pace normal|fast]
+  agent-research-swarm run --problem "..." [--count 20] [--domain-pace normal|fast] [--search hybrid] [--max-cost 1.00] [--dry-run]
+  agent-research-swarm verify --claim "Claim | https://url" [--claims-file claims.json] [--from-run <run_dir>] [--search hybrid]
+  agent-research-swarm audit --target <repo_dir> [--focus "..."] [--count 12] [--max-cost 0.50] [--dry-run]
+  agent-research-swarm inspect <run_dir>
+  agent-research-swarm packet <run_dir>
+  agent-research-swarm lenses [--mode research|audit] [--count 20|50|12] [--domain-pace normal|fast]
+  agent-research-swarm balance
 """
 from __future__ import annotations
 
@@ -103,10 +103,13 @@ MAX_CONTEXT_FILE_CHARS = 24_000
 
 
 def _resolve_runs_root() -> Path:
-    """Resolve output runs directory from DEEPSEEK_SWARM_RUNS_DIR env/.env or portable ./runs."""
+    """Resolve output runs directory from AGENT_RESEARCH_SWARM_RUNS_DIR (or legacy DEEPSEEK_SWARM_RUNS_DIR) or ./runs."""
     if DEFAULT_RUNS_ROOT != Path("runs"):
         return DEFAULT_RUNS_ROOT
-    env_dir = resolve_config_value("DEEPSEEK_SWARM_RUNS_DIR", package_root=HERE, include_cwd=(HERE == REPO_ROOT))
+    env_dir = (
+        resolve_config_value("AGENT_RESEARCH_SWARM_RUNS_DIR", package_root=HERE, include_cwd=(HERE == REPO_ROOT))
+        or resolve_config_value("DEEPSEEK_SWARM_RUNS_DIR", package_root=HERE, include_cwd=(HERE == REPO_ROOT))
+    )
     if env_dir:
         return Path(env_dir).expanduser()
     return Path.cwd() / "runs"
@@ -822,7 +825,7 @@ def _execute_swarm_run(
         "muse-glimmer": "Muse-Glimmer-1.5 Local Swarm",
         "qwen4-35b": "Qwen4-35B-A3B Local Swarm",
     }
-    swarm_label = label_map.get(provider, "DeepSeek Swarm")
+    swarm_label = label_map.get(provider, "Agent Research Swarm")
     if run_kind == "verify":
         swarm_label = f"{swarm_label} Wave-2 Cold Red-Team Verify"
     elif run_kind == "audit":
@@ -983,13 +986,13 @@ def _execute_swarm_run(
             sub_tip = "audit" if run_kind == "audit" else ("verify" if run_kind == "verify" else "run")
             target_tip = f' --target "{(repo_stats or {}).get("target_path", "")}"' if run_kind == "audit" else ""
             print(
-                f"\nTip (live local run): deepseek-swarm {sub_tip}{target_tip} --provider {provider} "
+                f"\nTip (live local run): agent-research-swarm {sub_tip}{target_tip} --provider {provider} "
                 f"--auto-server --model-path <path-to-gguf> --search {search_mode}"
             )
         elif run_kind == "audit":
-            print(f'\nTip: run `deepseek-swarm audit --target "{(repo_stats or {}).get("target_path", "")}" --preview` to inspect exact auditor prompts and repo manifest.')
+            print(f'\nTip: run `agent-research-swarm audit --target "{(repo_stats or {}).get("target_path", "")}" --preview` to inspect exact auditor prompts and repo manifest.')
         elif run_kind == "research":
-            print("\nTip: run `deepseek-swarm preview --problem ...` to inspect the exact verbatim researcher prompts.")
+            print("\nTip: run `agent-research-swarm preview --problem ...` to inspect the exact verbatim researcher prompts.")
         return 0
 
     api_key = resolve_provider_api_key(
@@ -1424,11 +1427,11 @@ def _execute_swarm_run(
         verify_search = "hybrid" if local_search_ready else ("exa" if exa_key_present else "free")
         print(
             f'Recommended Wave-2 Cold Red-Team (default after synthesis): '
-            f'deepseek-swarm verify --from-run "{run_dir}" --claims-file "<top_claims.json>" --search {verify_search}'
+            f'agent-research-swarm verify --from-run "{run_dir}" --claims-file "<top_claims.json>" --search {verify_search}'
         )
     if summary.get("yielded_count", 0) > 0:
         sub_cmd = "audit" if run_kind == "audit" else ("verify" if run_kind == "verify" else "run")
-        print(f'YIELDED cleanly for higher-priority GPU job. Resume with: deepseek-swarm {sub_cmd} --resume "{run_dir}"' + (" --auto-server" if args.auto_server else ""))
+        print(f'YIELDED cleanly for higher-priority GPU job. Resume with: agent-research-swarm {sub_cmd} --resume "{run_dir}"' + (" --auto-server" if args.auto_server else ""))
         return 75
     return 0 if summary["ok_count"] > 0 else 1
 
@@ -1579,7 +1582,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                 "muse-glimmer": "glimmer15-swarm",
                 "qwen4-35b": "qwen4-swarm",
             }
-            prefix = prefix_map.get(provider, "deepseek-swarm")
+            prefix = prefix_map.get(provider, "research-swarm")
             run_dir = _resolve_runs_root() / f"{prefix}-{ts}-{_slugify(problem)}"
 
     findings = lint_swarm_plan(problem, lenses)
@@ -2395,7 +2398,7 @@ def _write_synthesis_packet(run_dir: Path, *, today: dt.date | None = None) -> t
 
     if run_kind == "verify":
         lines: list[str] = [
-            "# DeepSeek Swarm — Wave-2 Cold Red-Team / Supersession Audit Packet",
+            "# Agent Research Swarm — Wave-2 Cold Red-Team / Supersession Audit Packet",
             "",
             "> **Cold Red-Team Synthesis Contract:** Each auditor below received ONLY the bare claim + primary URL "
             "(zero Wave-1 praise or consensus). Treat `REFUTED`, `SUPERSEDED`, or `NARROWED` verdicts backed by primary "
@@ -2455,7 +2458,7 @@ def _write_synthesis_packet(run_dir: Path, *, today: dt.date | None = None) -> t
             cov_lines.append(f"- **Unread Repo Files (Coverage Blindspots):** {sample_unread}{more_u}")
 
         lines = [
-            "# DeepSeek Swarm — Local Codebase Bug-Finding & Audit Synthesis Packet",
+            "# Agent Research Swarm — Local Codebase Bug-Finding & Audit Synthesis Packet",
             "",
             "## Mandatory Code-Audit Synthesis Contract",
             "- **Read EVERY auditor report in full (Severity-First order):** Slots with `[CRITICAL]` / `[HIGH]` findings, Contrarian simplifiers, and Wildcard deep-readers appear first.",
@@ -2493,7 +2496,7 @@ def _write_synthesis_packet(run_dir: Path, *, today: dt.date | None = None) -> t
         lines.extend(["", "---", "", "## Full Unfiltered Code Auditor Reports (Severity-First Order)", ""])
     else:
         lines = [
-            "# DeepSeek Swarm — Full Unfiltered Synthesis Packet",
+            "# Agent Research Swarm — Full Unfiltered Synthesis Packet",
             "",
             "## Mandatory Synthesis Contract (Anti-Anchoring & Premise-Supersession)",
             f"- **Date Anchor:** `{win['today']}` (unreplicated frontier threshold `< 6 months` = since `{win['since_6m']}`; recent shift windows = `12m >= {win['since_12m']}`, `18m >= {win['since_18m']}`).",
@@ -2501,8 +2504,8 @@ def _write_synthesis_packet(run_dir: Path, *, today: dt.date | None = None) -> t
             "- **FORBIDDEN — Slot-Count Majority Voting:** Never weight recommendations by how many slots mentioned them (\"12 of 20 researchers suggest X\" is invalid — it measures pretraining frequency, not truth). One primary-source refutation or recent paradigm shift overturns 15 stale repetitions.",
             "- **REQUIRED — Supersession & Regime-Validity Table:** Include a table mapping every load-bearing claim/mechanism: `Old Claim + Date & Tested Substrate/Scale` → `Superseded / Narrowed By What (Primary URL + Date)` OR `Still Invariant (Why)`.",
             f"- **REQUIRED — Quarantine Unverified `< 6mo` Frontier Claims:** Any claim dated `{win['since_6m']}` or newer that lacks independent replication or shipping code MUST be placed in a dedicated **`Needs Verification / Unreplicated Frontier`** bucket rather than treated as settled fact.",
-            f"- **RECOMMENDED DEFAULT — Wave-2 Cold Red-Team Audit (`deepseek-swarm verify`):** Before committing to the top 3–5 load-bearing claims or tools surfaced here, run 3–5 cold non-owning verification slots stripped of Wave-1 praise:",
-            f'  `deepseek-swarm verify --from-run "{run_dir}" --claims-file "<top_claims.json>" --search hybrid --max-cost 0.35`',
+            f"- **RECOMMENDED DEFAULT — Wave-2 Cold Red-Team Audit (`agent-research-swarm verify`):** Before committing to the top 3–5 load-bearing claims or tools surfaced here, run 3–5 cold non-owning verification slots stripped of Wave-1 praise:",
+            f'  `agent-research-swarm verify --from-run "{run_dir}" --claims-file "<top_claims.json>" --search hybrid --max-cost 0.35`',
             "",
             "## Verbatim User Problem",
             "<USER_PROBLEM_VERBATIM>",
@@ -2619,7 +2622,7 @@ def cmd_inspect(args: argparse.Namespace) -> int:
             )
     if summary["thin_count"] or summary["halted_count"] or summary.get("yielded_count") or summary["error_count"]:
         sub_tip = "audit" if run_kind == "audit" else ("verify" if run_kind == "verify" else "run")
-        print(f'\nTip: Re-run missing/thin slots cleanly with: deepseek-swarm {sub_tip} --resume "{run_dir}" --retry-thin')
+        print(f'\nTip: Re-run missing/thin slots cleanly with: agent-research-swarm {sub_tip} --resume "{run_dir}" --retry-thin')
     return 0
 
 
@@ -2682,7 +2685,7 @@ def _add_shared_execution_args(
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="deepseek-swarm",
+        prog="agent-research-swarm",
         description="Zero-dep parallel DeepSeek researcher swarm with anti-search-smuggling & hard-$ cap.",
     )
     sub = p.add_subparsers(dest="cmd", required=True)

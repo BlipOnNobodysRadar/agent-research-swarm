@@ -4,7 +4,7 @@ Lookup precedence for keys and optional path overrides:
   1. Process environment (`os.environ`)
   2. Current working directory `.env` (`Path.cwd() / ".env"`)
   3. Package / checkout root `.env` (`REPO_ROOT / ".env"`)
-  4. Optional shared `.env` pointed to by `DEEPSEEK_SWARM_ENV_FILE` (or explicit fallback path)
+  4. Optional shared `.env` pointed to by `AGENT_RESEARCH_SWARM_ENV_FILE` (or legacy `DEEPSEEK_SWARM_ENV_FILE`)
 
 Never prints, logs, or persists secret values.
 """
@@ -39,13 +39,16 @@ def read_dotenv_key(env_path: Path | None, key_name: str) -> str | None:
 
 
 def resolve_extra_env_file(*, search_roots: tuple[Path | None, ...] = ()) -> Path | None:
-    """Resolve optional DEEPSEEK_SWARM_ENV_FILE path from env or local .env files."""
-    raw = os.environ.get("DEEPSEEK_SWARM_ENV_FILE")
+    """Resolve optional AGENT_RESEARCH_SWARM_ENV_FILE (or legacy DEEPSEEK_SWARM_ENV_FILE) path."""
+    raw = os.environ.get("AGENT_RESEARCH_SWARM_ENV_FILE") or os.environ.get("DEEPSEEK_SWARM_ENV_FILE")
     if not raw:
         for root in search_roots:
             if root is None:
                 continue
-            raw = read_dotenv_key(root / ".env", "DEEPSEEK_SWARM_ENV_FILE")
+            raw = (
+                read_dotenv_key(root / ".env", "AGENT_RESEARCH_SWARM_ENV_FILE")
+                or read_dotenv_key(root / ".env", "DEEPSEEK_SWARM_ENV_FILE")
+            )
             if raw:
                 break
     if not raw:
@@ -91,7 +94,7 @@ def resolve_config_value(
         if val:
             return val
 
-    if key_name != "DEEPSEEK_SWARM_ENV_FILE":
+    if key_name not in {"AGENT_RESEARCH_SWARM_ENV_FILE", "DEEPSEEK_SWARM_ENV_FILE"}:
         roots = tuple(p.parent for p in candidates)
         shared = resolve_extra_env_file(search_roots=roots)
         if shared is not None and shared not in candidates and shared != extra_env_file:

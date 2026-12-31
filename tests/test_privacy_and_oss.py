@@ -19,7 +19,7 @@ SWARM_DIR = Path(__file__).resolve().parent.parent
 if str(SWARM_DIR) not in sys.path:
     sys.path.insert(0, str(SWARM_DIR))
 
-from deepseek_swarm import client, code_tools, lenses, local_server, swarm, tools
+from agent_research_swarm import client, code_tools, lenses, local_server, swarm, tools
 
 # ---------------------------------------------------------------------------
 # Generic Public-Release Hygiene Scanner (Python 3.10+ regexes; zero private IDs)
@@ -121,7 +121,7 @@ class TestPrivacyScannerAndRepoHygiene(unittest.TestCase):
             "pyproject.toml",
             ".env.example",
             "README.md",
-            "deepseek_swarm/config.py",
+            "agent_research_swarm/config.py",
             "swarm.py",
             "codex_swarm.py",
             "tests/test_privacy_and_oss.py",
@@ -146,7 +146,8 @@ class TestPrivacyScannerAndRepoHygiene(unittest.TestCase):
             data = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
             self.assertEqual(data["project"]["dependencies"], [])
             scripts = data["project"]["scripts"]
-            self.assertIn("deepseek-swarm", scripts)
+            self.assertIn("agent-research-swarm", scripts)
+            self.assertTrue((SWARM_DIR / "skills" / "agent-research-swarm" / "SKILL.md").is_file())
             self.assertIn("codex-swarm", scripts)
             for script_name, target in scripts.items():
                 mod_name, attr_name = target.split(":", 1)
@@ -608,8 +609,8 @@ class TestOSSColdStartAndHardening(unittest.TestCase):
             stage = Path(td) / "clean_install"
             stage.mkdir()
             shutil.copytree(
-                SWARM_DIR / "deepseek_swarm",
-                stage / "deepseek_swarm",
+                SWARM_DIR / "agent_research_swarm",
+                stage / "agent_research_swarm",
                 ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
             )
             shutil.copy2(SWARM_DIR / "swarm.py", stage / "swarm.py")
@@ -620,7 +621,7 @@ class TestOSSColdStartAndHardening(unittest.TestCase):
             clean_env = {
                 k: v
                 for k, v in os.environ.items()
-                if not k.startswith(("OPENROUTER_", "EXA_", "TAVILY_", "DL_", "DEEPSEEK_SWARM_", "LOCAL_SEARCH_", "LLAMA_SERVER"))
+                if not k.startswith(("OPENROUTER_", "EXA_", "TAVILY_", "DL_", "AGENT_RESEARCH_SWARM_", "DEEPSEEK_SWARM_", "LOCAL_SEARCH_", "LLAMA_SERVER"))
             }
             clean_env["CUDA_VISIBLE_DEVICES"] = "-1"
             clean_env["PYTHONPATH"] = str(stage)
@@ -631,7 +632,7 @@ class TestOSSColdStartAndHardening(unittest.TestCase):
                     "-X",
                     "utf8",
                     "-m",
-                    "deepseek_swarm",
+                    "agent_research_swarm",
                     "run",
                     "--problem",
                     "Design a resilient SQLite-backed offline sync queue for desktop apps.",
@@ -650,7 +651,7 @@ class TestOSSColdStartAndHardening(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, msg=f"stderr={proc.stderr}\nstdout={proc.stdout}")
             self.assertIn("DRY-RUN ONLY", proc.stdout)
-            self.assertIn("DeepSeek Swarm Plan (4 researchers)", proc.stdout)
+            self.assertIn("Agent Research Swarm Plan (4 researchers)", proc.stdout)
             self.assertIn(str(work_dir / "runs"), proc.stdout)
             sanitized_out = proc.stdout.replace(str(work_dir), "<WORK_DIR>")
             self.assertEqual(scan_text_for_privacy_leaks(sanitized_out, label="cold_start_stdout"), [])
