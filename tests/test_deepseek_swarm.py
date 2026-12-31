@@ -1484,6 +1484,8 @@ class TestSixHarnessFixes(unittest.TestCase):
                 },
             ), mock.patch.object(
                 swarm, "has_api_key", side_effect=lambda k: k in {"OPENROUTER_API_KEY", "EXA_API_KEY"}
+            ), mock.patch.object(
+                swarm, "is_local_search_available", return_value=True
             ), mock.patch.object(tools, "_load_local_search_fn", return_value=fake_local_search):
                 out_dir = Path(td) / "hybrid_run"
                 buf = io.StringIO()
@@ -2623,6 +2625,8 @@ class TestTemporalAndAntiAnchoringUpgrades(unittest.TestCase):
             # 2. --search hybrid with missing EXA_API_KEY routes all slots to $0 local (no OpenRouter search spend)
             with tempfile.TemporaryDirectory() as td, mock.patch.object(
                 swarm, "has_api_key", side_effect=lambda k: k == "OPENROUTER_API_KEY"
+            ), mock.patch.object(
+                swarm, "is_local_search_available", return_value=True
             ):
                 buf = io.StringIO()
                 with redirect_stdout(buf):
