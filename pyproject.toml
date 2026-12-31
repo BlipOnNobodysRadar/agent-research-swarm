@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deepseek-swarm"
+version = "0.1.0"
+description = "Zero-dependency parallel research & local codebase audit swarm CLI with anti-search-smuggling lenses, Exa search, and hard USD budget caps."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+  { name = "BlipOnNobodysRadar (BlipForge)" },
+]
+keywords = [
+  "ai-agents",
+  "research-swarm",
+  "exa",
+  "openrouter",
+  "deepseek",
+  "code-audit",
+  "llm-tools",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/BlipOnNobodysRadar/deepseek-swarm"
+Repository = "https://github.com/BlipOnNobodysRadar/deepseek-swarm"
+Issues = "https://github.com/BlipOnNobodysRadar/deepseek-swarm/issues"
+
+[project.scripts]
+deepseek-swarm = "deepseek_swarm.swarm:main"
+codex-swarm = "deepseek_swarm.codex_swarm:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["deepseek_swarm*"]
